@@ -113,6 +113,20 @@ Van hours worked 11.5 h (06:30 → 18:00) → if the card has 10 included hours 
 
 **OT needs one new fact we already capture:** each crew member's time on duty comes from the crew-confirmation at duty start and the duty end on the phone (crew who were unticked mid-day are handled by "Report a problem → crew change", which closes their time). Standard shift and OT rates sit in the rate card; a **holiday calendar** per tenant drives the holiday multiplier.
 
+## 2.2a Odometer starts at the garage / office, not at the chest
+
+The van's day begins at the **vendor's garage or office** (its *base*), not at the bank's chest. So:
+
+- Each van gets a **base location** (Locations → type *Vendor garage / office*, lat/long + geofence, one per van, can be shared by a vendor's fleet).
+- **Opening odometer is entered at the base** when the crew starts the duty on the phone (D3); **closing odometer at the base** when the duty ends. The chest gate readings (hand-written on the movement pass, keyed by ops) stay as they are — they are the bank's own record at the chest gate.
+- The duty therefore has **four readings**: base-out, chest-gate-out, chest-gate-in, base-in — and the km splits into three segments, all computed from the readings and confirmed by GPS/geofence times:
+  - **positioning km** base → chest (before the gate)
+  - **run km** chest → stops → chest (between the gate readings) — the part the bank's cash moved
+  - **return km** chest → base
+- Rate card gets one more component: **Base ↔ chest km** — *included in the daily rate* / *billable up to a cap of N km each way* / *billable in full* / *not billable* — the bank decides per vendor. Default for Axis: included in the daily rate, with run km counted against the 80 km allowance only if the bank says so (question 8).
+- Analytics: positioning and return km shown separately (so a van parked far from the chest is visible), base-out → chest-gate time = reporting delay, chest-gate-in → base-in = release delay; both go into van hours worked.
+- Crew phone D3: the odometer prompt reads "Opening odometer at garage / office"; if the phone is already inside the chest geofence when the duty starts, the app asks "Starting at the chest? Positioning km will be 0" so the split is never wrong. Movement pass prints base-out reading too.
+
 ## 2.2 Billable km — which figure
 
 Per duty the portal has GPS km, odometer km (crew), gate km (hand-written, keyed by ops). Billing uses **one rule, set per tenant** (`billing_km_source`):
@@ -191,6 +205,7 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 | M9 | Duty with gate 18 km vs GPS 5.4 km | Held as km dispute; not in bill run until resolved |
 | M10 | Rate card SIS (example values): daily ₹1,500 incl. 80 km, excess ₹20/km, OT after 10 h (driver ₹100, gunman ₹80, custodian ₹80), toll pass-through on | New version; old bills unchanged |
 | M10a | Van-day with 2 duties, 96 gate km, van 06:30 → 18:00, crew 11.5 h, toll ₹120 verified | Bill lines: ₹1,500 + ₹320 + ₹510 + ₹120 (+ van OT 1.5 h × ₹150 if that component is on); GST only on service lines |
+| M10f | Duty started at the garage 8 km from the chest: base-out 45300, gate-out 45308, gate-in 45380, base-in 45388 | Positioning 8 · run 72 · return 8; bill per card setting (included / capped / billable); analytics shows the split |
 | M10e | Van hours report for the week | Hours worked per day per van; 11.5 h day shows 1.5 h van OT; a 3 h day flagged "under-used" |
 | M10b | Van-day with 30 km | ₹1,500 only; analytics shows the day in the < 50 km band |
 | M10d | Change the card to ₹1,200 incl. 60 km (new version) and re-run next month | New bills use ₹1,200/60; earlier bills unchanged |
@@ -215,4 +230,5 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 4. Supervisor: chest-wise or region-wise, or both? Does the vendor's own supervisor need anything beyond the bill PDF by email/task link?
 5. Is gate km the billing figure (our default), or odometer?
 6. Excess km: per van per **day** (all duties summed) or per duty? Standard shift hours (10? 12?) — one figure for the van and the crew, or separate? OT rates per role or one rate? Is van time charged at all, or only crew OT?
+8. Base ↔ chest km (garage/office to chest and back): included in the daily rate, capped, or billable? Does run km only (chest → stops → chest) count against the 80 km, or the whole day from the garage?
 7. Daily fixed: paid for every calendar day of the contract, or only days the van reported for duty?
