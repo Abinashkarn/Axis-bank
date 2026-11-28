@@ -79,6 +79,12 @@ Tiles: on-time % today · vans under-performing this week · deviations today ·
 - All reports read from the roll-ups, never from raw telemetry, so they open instantly.
 - Tenant settings: `ontime_grace_min`, `perf_weights`, `perf_threshold`, `branch_cutoff`, `cluster_radius_m` (300).
 
+## 1.6 Every analytic is a report — all downloadable
+
+Rule for the whole module: **anything that is shown as a table, chart, heatmap or timeline can be downloaded for a date range.** Each analytics screen has the same bar at the top: date range (presets today / this week / this month / last month / FY / custom), vendor, van, chest, region → **Download CSV · XLSX · PDF** (PDF = the screen as printed with the filters in the header; XLSX = the data with one sheet per breakdown). The Reports page lists every report in one catalogue with a "last downloaded" column, and reports can be **scheduled** (daily / weekly / monthly to named emails, as XLSX/PDF) — e.g. van performance every Monday to the regional supervisor, bills issued last month to accounts on the 1st. All downloads logged (user, time, report, filters) for audit.
+
+Report catalogue: Van performance · Vendor performance · Crew performance · Van hours worked · Hourly heatmap · Duty timeline · Deviation summary · Deviation & halt hot-spots · Branch service hours · Unplanned halts · KM reconciliation (GPS / odometer / gate) · Compliance (documents expiring / missing) · Duties · Work orders · Alerts log · Expenses (toll / parking) · Bills · Bill lines · Audit trail (approvals) · Movement passes issued · Device uptime.
+
 # 2. Billing — generated from the portal only
 
 Rule from the bank: **no vendor invoice is accepted unless it is produced by Track0tic.** The portal is the single source of billable km, trips and pass-through expenses; the vendor's own invoice, if any, must quote the Track0tic bill number and match it.
@@ -131,7 +137,9 @@ Also allowed **from the portal** (ops / supervisor) after the duty, for receipts
 - **Billing → Bill runs → New**: vendor, period (month or custom), it pulls all billable duties and verified expenses not yet billed. Preview shows: duties count, km by source, trips, waiting hours, toll total, parking total, deductions, GST, grand total; per-duty lines expandable; duties on hold listed separately with the reason.
 - **Deductions** (switchable per tenant): unplanned halt minutes beyond allowance, deviation extra km, duties started with crew shortfall — each as a line "deduction candidate" the bank can accept or waive, logged.
 - Statuses: **Draft → Verified (ops) → Approved (bank admin) → Issued**; three different people, same rule as masters; **Disputed** (vendor query logged by ops with the vendor's reference) → **Revised** (new version, old kept) → **Paid** (manual mark with UTR/date). No edit after Issued — only Revise.
-- Output: **Bill PDF** (bank letterhead, bill no. `AXIS-SIS-2026-11-0007`, period, summary, duty-wise annexure with WO no., date, van, route, km by source, trips, expenses with receipt thumbnails, deductions, GST, totals, approval trail with names/time/IP) + CSV/XLSX for the bank's ERP; vendor gets the PDF by email/task link (no login).
+- **Bill number — auto-generated, never typed.** The bank sets the pattern **once** in Settings → Billing (e.g. `{TENANT}-{VENDOR}-{YYYY}-{MM}-{SEQ4}` → `AXIS-SIS-2026-11-0007`; sequence per tenant per financial year, resets on 1 April, no gaps, no reuse; revised bills get `-R1`, `-R2`). The number is assigned when the bill is Issued, so drafts never consume a number.
+- **Download from the portal:** Billing → Bills: filter by vendor, status, **date range** (bill date or period), search by bill no.; download one bill (PDF / XLSX), or **all bills in the range as a ZIP + one consolidated XLSX** (one row per bill, one sheet per vendor) for the bank's accounts team. Every download is logged (who, when, which bills) for audit.
+- Output: **Bill PDF** (bank letterhead, bill no. auto-generated as above, period, summary, duty-wise annexure with WO no., date, van, route, km by source, trips, expenses with receipt thumbnails, deductions, GST, totals, approval trail with names/time/IP) + CSV/XLSX for the bank's ERP; vendor gets the PDF by email/task link (no login).
 - **Billing dashboard**: bills by status, unbilled completed duties, expenses pending verification, km disputes open.
 
 ## 2.5 Data
@@ -190,7 +198,11 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 | M11 | Bill run SIS for 1–30 Nov | Preview lists billable duties, held duties separately, expenses verified only; totals + GST |
 | M12 | Draft → Verified → Approved by three different users; same user twice | Allowed; refused with message |
 | M13 | Issued bill → try edit | Refused; Revise creates v2, v1 kept |
-| M14 | Bill PDF | Bill no., annexure per duty, receipt thumbnails, approval trail |
+| M14 | Bill PDF | Bill no. auto-generated from the pattern, annexure per duty, receipt thumbnails, approval trail |
+| M14a | Issue two bills, revise the first | Numbers …-0001, …-0002, revision …-0001-R1; draft bills show "no number yet"; no gaps |
+| M14b | Billing → Bills, date range 1–30 Nov, download all | ZIP of PDFs + consolidated XLSX; download logged with user and time |
+| M18 | Any analytics screen → set date range → Download XLSX / PDF | File matches the screen with filters in the header; entry in the download log |
+| M19 | Schedule "Van performance" weekly to a supervisor email | Arrives Monday 08:00 as XLSX + PDF |
 | M15 | Supervisor (chest Rohini) logs in | Sees only Rohini vans/duties/WOs; API with another chest's id → 403 |
 | M16 | Regional supervisor as checker | Can Check items of own region; cannot Approve; cannot Check other region |
 | M17 | Weekly under-performer email | Sent Monday 08:00 to supervisors with CSV |
