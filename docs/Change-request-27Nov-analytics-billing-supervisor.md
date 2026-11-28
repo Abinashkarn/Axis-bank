@@ -27,6 +27,9 @@ One row per van per period (day / week / month, filter by vendor, chest, region)
 | Crew shortfalls (duties started below standard crew) | duty crew_warning | |
 | Document status (van papers expired / expiring) | documents | |
 | Toll + parking claimed (₹, count) | expenses (§2) | |
+| **Included-km utilisation** (km used of the daily 80), days under / over the slab | duties × rate card | the bank's main cost question: are they paying ₹1,500 for 30 km days? |
+| **Excess km cost** (₹), **OT hours and cost** per role, **cost per km, cost per stop, cost per duty** | bill lines | from the rate card, so "cost" analytics are exact, not estimated |
+| **Projected month-end bill** per vendor (run-rate) | bill lines to date | shown on the billing dashboard |
 
 **Performance score (0–100)** per van per period, so the bank gets one number and a ranking:
 
@@ -41,6 +44,8 @@ Weights are a tenant setting (`perf_weights`), shown next to the score so the ba
 Screens: **Reports → Van performance** (table, sortable, red/amber/green, score column, "Why?" drawer listing the metrics that pulled the score down, trend sparkline last 8 weeks, export CSV/XLSX); van detail page gets a "Performance" tab with the same per-day.
 
 Same table rolled up **per vendor** (SIS vs CMS) and **per crew member** (driver on-time %, halts while that driver operated, deviations) — the bank asked "van wise", vendor and driver roll-ups cost nothing extra.
+
+**Cost analytics (from the same roll-up):** van-days by band (< 50 km / 50–80 / 80–120 / > 120 km) — tells the bank whether 80 km is the right slab; OT hours trend per vendor and per crew member, with the hour-of-day view showing *when* OT starts; vendor comparison on cost per km and cost per stop; "what-if": re-price last month with a different included-km or OT rate before renegotiating.
 
 ## 1.2 Hourly analytics
 
@@ -75,9 +80,28 @@ Tiles: on-time % today · vans under-performing this week · deviations today ·
 
 Rule from the bank: **no vendor invoice is accepted unless it is produced by Track0tic.** The portal is the single source of billable km, trips and pass-through expenses; the vendor's own invoice, if any, must quote the Track0tic bill number and match it.
 
-## 2.1 Rate card (per vendor, versioned, approved via the three-person rule)
+## 2.1 Rate card — contract components, dynamic per bank and per vendor
 
-Fields: billing basis (per km / per trip / fixed monthly + km — already on the vendor master), rate per km, rate per trip, fixed monthly, minimum km per duty, waiting charge per hour beyond `free_wait_min`, night/holiday multiplier, **toll pass-through yes/no**, **parking pass-through yes/no**, expense cap per duty, GST %, valid from / to. Changing a rate creates a new version; old bills keep the version they were made with.
+Typical CIT contract (Axis example from the meeting): **₹1,500 per van per day including 80 km; beyond 80 km ₹20 per km; overtime for driver/crew beyond the shift**. Another bank or vendor will have different numbers or different components, so the rate card is **a list of components, each switchable, with its own figure**, not a fixed formula:
+
+| Component | Fields | Billing line it produces |
+|---|---|---|
+| **Daily fixed** | ₹ per van per day · **included km per day** (80) · counts on: every day van is on duty / every calendar day / working days · minimum billable days per month (optional) | one line per van-day |
+| **Excess km** | slabs: 0–80 km included · 81–150 km ₹20 · > 150 km ₹18 (any number of slabs; one slab = flat rate) · computed **per day per van** (all duties of the day summed) or per duty (tenant choice) | one line per van-day with km above the slab |
+| **Overtime (OT)** | standard shift hours per day (e.g. 10) · OT ₹ per hour **per role** (driver ₹X, custodian ₹Y, gunman ₹Z) · rounding (15 min) · cap per day · night premium multiplier (22:00–06:00) · holiday multiplier | one line per crew member per day; hours = sum of that person's duty time (duty start → end on the phone, as confirmed on board) minus standard shift |
+| **Per trip** | ₹ per duty / per stop (for vendors billed that way) | per duty / per stop |
+| **Waiting** | free wait minutes at chest/branch · ₹ per hour beyond | per duty |
+| **Toll / parking pass-through** | on/off · cap per item · receipt mandatory | per verified expense |
+| **Extra crew on request** | ₹ per extra gunman/custodian-day when the bank asks for above-standard crew | per crew-day |
+| **Deductions** | halt beyond allowance ₹/min · deviation extra km × rate · crew shortfall ₹/duty · late start | per duty, as candidates the bank accepts/waives |
+| **Taxes** | GST % per component (service vs reimbursement) | summary |
+
+Rules: versioned per vendor, valid-from/to, approved by the three-person rule; old bills keep their version. A bank/tenant can have different cards for different vendors (SIS per-day + excess km + OT; CMS per-trip). All figures and switches live in the card — no number is hard-coded.
+
+**Worked example (Axis / SIS, one van, one day):** 2 duties, 96 km (gate), driver on duty 11.5 h, gunman 11.5 h, custodian 11.5 h, standard shift 10 h, toll ₹120 verified.
+Daily fixed ₹1,500 · excess km (96 − 80) × ₹20 = ₹320 · OT 1.5 h × (driver ₹100 + 2 × gunman ₹80 + custodian ₹80) = ₹510 · toll ₹120 → ₹2,450 + GST on the service lines. Every number on the bill PDF shows its source: gate km keyed by whom, duty times from the phone, receipt thumbnail.
+
+**OT needs one new fact we already capture:** each crew member's time on duty comes from the crew-confirmation at duty start and the duty end on the phone (crew who were unticked mid-day are handled by "Report a problem → crew change", which closes their time). Standard shift and OT rates sit in the rate card; a **holiday calendar** per tenant drives the holiday multiplier.
 
 ## 2.2 Billable km — which figure
 
@@ -108,7 +132,7 @@ Also allowed **from the portal** (ops / supervisor) after the duty, for receipts
 
 ## 2.5 Data
 
-`rate_cards` (vendor_id, version, fields above, approved_by…) · `expenses` (duty_id, type, amount, receipt_url, lat, lng, captured_at, captured_by, entry_mode phone/portal, checks json, status, verified_by, verified_at, adjusted_amount, reason) · `km_disputes` (duty_id, gps_km, odo_km, gate_km, chosen_km, reason, resolved_by) · `bills` (vendor_id, bill_no, period_from/to, status, version, totals, pdf_url, approval trail) · `bill_lines` (bill_id, duty_id, type duty/km/trip/wait/toll/parking/deduction, qty, rate, amount, expense_id nullable) · tenant settings `billing_km_source`, `expense_cap_per_item`, `parking_min`, `free_wait_min`, `deductions_enabled`.
+`rate_cards` (vendor_id, version, fields above, approved_by…) · `expenses` (duty_id, type, amount, receipt_url, lat, lng, captured_at, captured_by, entry_mode phone/portal, checks json, status, verified_by, verified_at, adjusted_amount, reason) · `km_disputes` (duty_id, gps_km, odo_km, gate_km, chosen_km, reason, resolved_by) · `rate_card_components` (card_id, type, params json, gst_pct) · `holidays` (tenant, date, name) · `crew_time` (duty_id, crew_id, on_board_from, on_board_to) · `bills` (vendor_id, bill_no, period_from/to, status, version, totals, pdf_url, approval trail) · `bill_lines` (bill_id, duty_id, type duty/km/trip/wait/toll/parking/deduction, qty, rate, amount, expense_id nullable) · tenant settings `billing_km_source`, `expense_cap_per_item`, `parking_min`, `free_wait_min`, `deductions_enabled`.
 
 # 3. Supervisor logins
 
@@ -153,7 +177,10 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 | M7 | Toll ₹900 (above cap) | Saved, marked "needs verification · above cap" |
 | M8 | Portal: verify / adjust ₹120 → ₹110 with reason | Status Adjusted, trail row |
 | M9 | Duty with gate 18 km vs GPS 5.4 km | Held as km dispute; not in bill run until resolved |
-| M10 | Rate card SIS per km ₹28, toll pass-through on | New version; old bills unchanged |
+| M10 | Rate card SIS: daily ₹1,500 incl. 80 km, excess ₹20/km, OT after 10 h (driver ₹100, gunman ₹80, custodian ₹80), toll pass-through on | New version; old bills unchanged |
+| M10a | Van-day with 2 duties, 96 gate km, crew 11.5 h, toll ₹120 verified | Bill lines: ₹1,500 + ₹320 + ₹510 + ₹120; GST only on service lines |
+| M10b | Van-day with 30 km | ₹1,500 only; analytics shows the day in the < 50 km band |
+| M10c | Crew member unticked at 14:00 via crew change | OT for that person computed to 14:00 only |
 | M11 | Bill run SIS for 1–30 Nov | Preview lists billable duties, held duties separately, expenses verified only; totals + GST |
 | M12 | Draft → Verified → Approved by three different users; same user twice | Allowed; refused with message |
 | M13 | Issued bill → try edit | Refused; Revise creates v2, v1 kept |
@@ -169,3 +196,5 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 3. Bill approval — same three-person rule as masters, or two (ops + admin)?
 4. Supervisor: chest-wise or region-wise, or both? Does the vendor's own supervisor need anything beyond the bill PDF by email/task link?
 5. Is gate km the billing figure (our default), or odometer?
+6. Excess km: per van per **day** (all duties summed) or per duty? Standard shift hours (10? 12?) and are OT rates per role or one rate?
+7. Daily fixed: paid for every calendar day of the contract, or only days the van reported for duty?
