@@ -178,6 +178,8 @@ Two kinds of "supervisor" were discussed; both are bank-side users (the no-vendo
 
 Existing roles stay: Bank admin / approver, Operator / Dispatcher (tenant-wide), Viewer, Auditor, Branch manager. Scope is enforced server-side on every query (`scope_chest_ids`), not just hidden in the UI — the auditor will check that.
 
+**Users page — P10 redesign (feedback 28 Nov: "User Manager and adding user is not intuitive").** One screen, no wizard pop-ups: (1) user list with avatar, role chip, scope, login method, last login, status (Active / Invited / Suspended), quick filters (Supervisors, Admins, Invited, Suspended) and search; (2) **Add user panel on the same page in 3 steps** — *Who* (name, work email restricted to the bank domain, mobile optional, employee ID) → *Role & scope* (seven **role cards**, each with a one-line "what it allows" and its scope type; picking one shows the scope chooser — region / chests / branch — and a plain-English sentence "Meera will see … for these 3 chests only") → *Invite* (email link valid 48 h to set a password, or email OTP; user shows as Invited until a second admin approves); (3) "Who can do what" table under the list — one line per role: sees / can do / approvals stage / cannot. No free-form permission ticks anywhere; permissions come only from the role. Edit user = same panel pre-filled; Reset login and Resend invite as row actions; every change in the user change log.
+
 Users page: Add user → role Supervisor → pick chests/region; the user list shows scope; supervisors log in like everyone else (password or email OTP). Alerts for a chest go to its supervisors (in-app + email, SMS optional).
 
 # 4. Screens to add (wireframes to follow once you confirm)
