@@ -140,7 +140,7 @@ Duties billable only when: completed, odometer closed, no open km dispute, crew/
 
 ## 2.3 Toll and parking — captured as actuals
 
-**On the crew phone (new, during duty):** button **Add expense** → type (Toll / Parking / Other-allowed), amount ₹, **photo of the receipt** (camera, 1 shot, auto-compressed, 35–45 KB target), location and time auto-captured from the phone/last fix, optional note. Saved against the duty immediately; works offline, uploads when back online. Receipt photo = the scan the bank wants saved.
+**On the crew phone (new, during duty):** button **Add expense** → the screen carries a fixed header with **van number, CIT vendor, duty id, date and the crew member** — it stays visible while the camera is open, so the person confirms the receipt is for the right van before shooting; the saved photo is **stamped** with van no. · vendor · duty · time · lat/long (burned into the image and in metadata) so a receipt can never be attached to another van later → type (Toll / Parking / Other-allowed), amount ₹, **photo of the receipt** (camera, 1 shot, auto-compressed, 35–45 KB target), location and time auto-captured from the phone/last fix, optional note. Saved against the duty immediately; works offline, uploads when back online. Receipt photo = the scan the bank wants saved.
 
 Also allowed **from the portal** (ops / supervisor) after the duty, for receipts handed over at the chest: same fields + "entered by" and "keyed from paper receipt".
 
