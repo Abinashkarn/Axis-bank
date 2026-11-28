@@ -82,12 +82,12 @@ Rule from the bank: **no vendor invoice is accepted unless it is produced by Tra
 
 ## 2.1 Rate card — contract components, dynamic per bank and per vendor
 
-Typical CIT contract (Axis example from the meeting): **₹1,500 per van per day including 80 km; beyond 80 km ₹20 per km; overtime for driver/crew beyond the shift**. Another bank or vendor will have different numbers or different components, so the rate card is **a list of components, each switchable, with its own figure**, not a fixed formula:
+**All figures in this section are examples only — nothing is fixed in code.** A typical CIT contract looks like: *₹1,200 or ₹1,500 per van per day including 60 or 80 km; beyond that ₹18–20 per km; overtime for driver/crew beyond the shift* — every number differs by bank, by vendor and by contract year, and is entered by the bank in the rate card. Another bank or vendor will have different numbers or different components, so the rate card is **a list of components, each switchable, with its own figure**, not a fixed formula:
 
 | Component | Fields | Billing line it produces |
 |---|---|---|
-| **Daily fixed** | ₹ per van per day · **included km per day** (80) · counts on: every day van is on duty / every calendar day / working days · minimum billable days per month (optional) | one line per van-day |
-| **Excess km** | slabs: 0–80 km included · 81–150 km ₹20 · > 150 km ₹18 (any number of slabs; one slab = flat rate) · computed **per day per van** (all duties of the day summed) or per duty (tenant choice) | one line per van-day with km above the slab |
+| **Daily rate** | ₹ per van per day (e.g. 1,200 / 1,500 — any value) · **included km per day** (e.g. 60 / 80 — any value) · counts on: every day van is on duty / every calendar day / working days · minimum billable days per month (optional) | one line per van-day |
+| **Excess km** | slabs (example: 0–80 km included · 81–150 km ₹20 · > 150 km ₹18; any boundaries, any rates (any number of slabs; one slab = flat rate) · computed **per day per van** (all duties of the day summed) or per duty (tenant choice) | one line per van-day with km above the slab |
 | **Overtime (OT)** | standard shift hours per day (e.g. 10) · OT ₹ per hour **per role** (driver ₹X, custodian ₹Y, gunman ₹Z) · rounding (15 min) · cap per day · night premium multiplier (22:00–06:00) · holiday multiplier | one line per crew member per day; hours = sum of that person's duty time (duty start → end on the phone, as confirmed on board) minus standard shift |
 | **Per trip** | ₹ per duty / per stop (for vendors billed that way) | per duty / per stop |
 | **Waiting** | free wait minutes at chest/branch · ₹ per hour beyond | per duty |
@@ -96,10 +96,10 @@ Typical CIT contract (Axis example from the meeting): **₹1,500 per van per day
 | **Deductions** | halt beyond allowance ₹/min · deviation extra km × rate · crew shortfall ₹/duty · late start | per duty, as candidates the bank accepts/waives |
 | **Taxes** | GST % per component (service vs reimbursement) | summary |
 
-Rules: versioned per vendor, valid-from/to, approved by the three-person rule; old bills keep their version. A bank/tenant can have different cards for different vendors (SIS per-day + excess km + OT; CMS per-trip). All figures and switches live in the card — no number is hard-coded.
+Rules: the bank user enters all values on the Rate card screen; the system only applies the formula. Versioned per vendor, valid-from/to, approved by the three-person rule; old bills keep their version. A bank/tenant can have different cards for different vendors (SIS per-day + excess km + OT; CMS per-trip). All figures and switches live in the card — no number is hard-coded.
 
-**Worked example (Axis / SIS, one van, one day):** 2 duties, 96 km (gate), driver on duty 11.5 h, gunman 11.5 h, custodian 11.5 h, standard shift 10 h, toll ₹120 verified.
-Daily fixed ₹1,500 · excess km (96 − 80) × ₹20 = ₹320 · OT 1.5 h × (driver ₹100 + 2 × gunman ₹80 + custodian ₹80) = ₹510 · toll ₹120 → ₹2,450 + GST on the service lines. Every number on the bill PDF shows its source: gate km keyed by whom, duty times from the phone, receipt thumbnail.
+**Worked example (illustrative figures only):** 2 duties, 96 km (gate), driver on duty 11.5 h, gunman 11.5 h, custodian 11.5 h, standard shift 10 h, toll ₹120 verified.
+Daily rate ₹1,500 (would be ₹1,200 on a ₹1,200 card) · excess km (96 − 80) × ₹20 = ₹320 · OT 1.5 h × (driver ₹100 + 2 × gunman ₹80 + custodian ₹80) = ₹510 · toll ₹120 → ₹2,450 + GST on the service lines. Every number on the bill PDF shows its source: gate km keyed by whom, duty times from the phone, receipt thumbnail.
 
 **OT needs one new fact we already capture:** each crew member's time on duty comes from the crew-confirmation at duty start and the duty end on the phone (crew who were unticked mid-day are handled by "Report a problem → crew change", which closes their time). Standard shift and OT rates sit in the rate card; a **holiday calendar** per tenant drives the holiday multiplier.
 
@@ -177,9 +177,10 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 | M7 | Toll ₹900 (above cap) | Saved, marked "needs verification · above cap" |
 | M8 | Portal: verify / adjust ₹120 → ₹110 with reason | Status Adjusted, trail row |
 | M9 | Duty with gate 18 km vs GPS 5.4 km | Held as km dispute; not in bill run until resolved |
-| M10 | Rate card SIS: daily ₹1,500 incl. 80 km, excess ₹20/km, OT after 10 h (driver ₹100, gunman ₹80, custodian ₹80), toll pass-through on | New version; old bills unchanged |
+| M10 | Rate card SIS (example values): daily ₹1,500 incl. 80 km, excess ₹20/km, OT after 10 h (driver ₹100, gunman ₹80, custodian ₹80), toll pass-through on | New version; old bills unchanged |
 | M10a | Van-day with 2 duties, 96 gate km, crew 11.5 h, toll ₹120 verified | Bill lines: ₹1,500 + ₹320 + ₹510 + ₹120; GST only on service lines |
 | M10b | Van-day with 30 km | ₹1,500 only; analytics shows the day in the < 50 km band |
+| M10d | Change the card to ₹1,200 incl. 60 km (new version) and re-run next month | New bills use ₹1,200/60; earlier bills unchanged |
 | M10c | Crew member unticked at 14:00 via crew change | OT for that person computed to 14:00 only |
 | M11 | Bill run SIS for 1–30 Nov | Preview lists billable duties, held duties separately, expenses verified only; totals + GST |
 | M12 | Draft → Verified → Approved by three different users; same user twice | Allowed; refused with message |
