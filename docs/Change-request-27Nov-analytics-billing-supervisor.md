@@ -140,9 +140,14 @@ Duties billable only when: completed, odometer closed, no open km dispute, crew/
 
 ## 2.3 Toll and parking — captured as actuals
 
-**On the crew phone (new, during duty):** button **Add expense** → the screen carries a fixed header with **van number, CIT vendor, duty id, date and the crew member** — it stays visible while the camera is open, so the person confirms the receipt is for the right van before shooting; the saved photo is **stamped** with van no. · vendor · duty · time · lat/long (burned into the image and in metadata) so a receipt can never be attached to another van later → type (Toll / Parking / Other-allowed), amount ₹, **photo of the receipt** (camera, 1 shot, auto-compressed, 35–45 KB target), location and time auto-captured from the phone/last fix, optional note. Saved against the duty immediately; works offline, uploads when back online. Receipt photo = the scan the bank wants saved.
+**Who scans: the bank supervisor (chest / regional supervisor login), not the crew.** The crew keeps the paper toll and parking receipts and hands them over at the chest when the van returns (or at the gate). The supervisor opens **Expenses → Scan receipts** on the portal or on a phone/tablet with the supervisor login:
 
-Also allowed **from the portal** (ops / supervisor) after the duty, for receipts handed over at the chest: same fields + "entered by" and "keyed from paper receipt".
+1. picks the van → today's duty is pre-selected (or the duty from the list) — the screen then carries a **fixed header: van number, CIT vendor, duty id, date, crew** that stays visible while the camera is open, so the supervisor confirms the receipt is for the right van before shooting;
+2. for each receipt: type (Toll / Parking / Other), amount as printed, **photo** (camera, auto-cropped, 35–45 KB); the saved image is **stamped** with van · vendor · duty · scanned-by · time;
+3. the system shows, next to each one, where the van was at the receipt time from the GPS track (nearest toll plaza / halt) and the cap check; the supervisor marks **Verified / Rejected (reason)** on the spot or leaves it pending for ops;
+4. "Receipts handed over: n · scanned: n" is recorded on the duty; a duty closed with receipts outstanding is flagged.
+
+Supervisor-scanned expenses carry `entry_mode = supervisor_scan` and `captured_by` = the supervisor. **Optional, off by default (tenant setting `crew_expense_capture`):** the crew can photograph a receipt on the crew phone at the toll/parking point as a pre-capture; it still needs the supervisor's scan-and-verify to reach a bill. Paper receipts are kept by the bank for the audit period as today.
 
 **Validation at capture:** amount ≤ `expense_cap_per_item` (tenant, e.g. ₹500 toll, ₹300 parking), toll only when the duty track passes within 1 km of a known toll plaza (optional list in Locations, type = toll plaza; if the list is empty, skip the check and flag "no plaza check"), parking only when a halt ≥ `parking_min` (10 min) exists within 300 m of the capture point. Failing a check doesn't block — it marks the expense **"needs verification"**.
 
@@ -177,13 +182,13 @@ Users page: Add user → role Supervisor → pick chests/region; the user list s
 
 # 4. Screens to add (wireframes to follow once you confirm)
 
-P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Deviation & halt hot-spots · P20 Billing · Expenses verification · P21 Billing · Bill run (preview, approve, PDF) · P22 Rate card · D7 Crew phone · Add expense (camera) · P10 Users · supervisor scope. Dashboard tiles.
+P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Deviation & halt hot-spots · P20 Billing · Expenses verification · P21 Billing · Bill run (preview, approve, PDF) · P22 Rate card · S1 Supervisor · Scan receipts (camera, fixed van/vendor header) · P10 Users · supervisor scope. Dashboard tiles.
 
 # 5. Build order
 
 1. Roll-up job + `van_perf_daily` / `hourly_rollup` (everything else reads from these)
 2. Van performance report + under-performer flags + dashboard tile
-3. Crew phone Add expense (camera, offline queue) + portal expense entry
+3. Supervisor · Scan receipts (portal + phone, camera, fixed van/vendor header) · optional crew pre-capture
 4. Expense verification screen
 5. Rate card + billable-km rule + km disputes
 6. Bill run → PDF/CSV, statuses, three-person approval
@@ -201,7 +206,8 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 | M3 | Hourly heatmap for 14 Nov | Halt cell at 15:00–16:00 for DL14CD 8888 (36-min halt) |
 | M4 | Duty timeline TR-20261114064818 | Segments: moving, halted-unplanned 36 min and 674 min, stops ticks |
 | M5 | Deviation summary after a simulated off-route duty | 1 deviation, max distance, minutes; appears in top list; hot-spot after 3 repeats |
-| M6 | Phone: Add expense Toll ₹120 with photo during a duty | Saved offline, uploads; appears under duty with location "1.2 km from <location>"; receipt thumbnail opens |
+| M6 | Supervisor: Scan receipts → van DL14CD 8888 → today's duty → Toll ₹120 photo | Header shows van · SIS · duty while camera open; saved with stamp; row shows "0.4 km from Badarpur toll plaza" from the track; thumbnail opens |
+| M6a | Scan a receipt for the wrong van (header shows DL02) | Supervisor sees DL02 in the header before shooting; after save, Move to another duty allowed only with reason, logged |
 | M7 | Toll ₹900 (above cap) | Saved, marked "needs verification · above cap" |
 | M8 | Portal: verify / adjust ₹120 → ₹110 with reason | Status Adjusted, trail row |
 | M9 | Duty with gate 18 km vs GPS 5.4 km | Held as km dispute; not in bill run until resolved |
