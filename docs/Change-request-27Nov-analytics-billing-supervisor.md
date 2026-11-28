@@ -19,7 +19,8 @@ One row per van per period (day / week / month, filter by vendor, chest, region)
 | Stops served / planned, **on-time %** | run_stops (arrived vs window_to) | on-time = arrived ≤ window or ≤ ETA + `ontime_grace_min` (15) |
 | Km (GPS), km (odometer), km (gate), **gap %** | duties | gap rule = tenant `km_tolerance` (max 3 km / 5 %) |
 | Avg km per duty, km per stop | derived | |
-| Moving hours, idle hours, halted hours, **utilisation %** | device state log (round 7) | utilisation = moving ÷ duty hours |
+| **Van hours worked** per day — duty hours (first duty start → last duty end, minus gaps between duties), moving hours, idle/halted hours, offline minutes; **hours vs included hours** on the rate card (e.g. 10 h) and **van OT hours** beyond | duties (phone start/end), device state log | this is the "time / hour the van has worked" figure; shown per day, per week, per month, per van and per vendor |
+| Utilisation % | derived | moving ÷ duty hours |
 | Unplanned halts (count, minutes) | halts | |
 | Route deviations (count, max off-corridor m, minutes) | route_deviation events | only duties with route_mode ≠ none |
 | Out-of-order stops | stop_out_of_order | |
@@ -44,6 +45,8 @@ Weights are a tenant setting (`perf_weights`), shown next to the score so the ba
 Screens: **Reports → Van performance** (table, sortable, red/amber/green, score column, "Why?" drawer listing the metrics that pulled the score down, trend sparkline last 8 weeks, export CSV/XLSX); van detail page gets a "Performance" tab with the same per-day.
 
 Same table rolled up **per vendor** (SIS vs CMS) and **per crew member** (driver on-time %, halts while that driver operated, deviations) — the bank asked "van wise", vendor and driver roll-ups cost nothing extra.
+
+**Van hours report (asked for explicitly):** per van per day — reported (first duty start), released (last duty end), hours worked, of which moving / idle / halted / offline, included hours, OT hours, duties and km in those hours; weekly and monthly totals per van and per vendor; days under 4 h flagged (van paid but barely used) and days over the shift flagged (OT). Timeline view in §1.2 shows the same hours as bars.
 
 **Cost analytics (from the same roll-up):** van-days by band (< 50 km / 50–80 / 80–120 / > 120 km) — tells the bank whether 80 km is the right slab; OT hours trend per vendor and per crew member, with the hour-of-day view showing *when* OT starts; vendor comparison on cost per km and cost per stop; "what-if": re-price last month with a different included-km or OT rate before renegotiating.
 
@@ -88,7 +91,8 @@ Rule from the bank: **no vendor invoice is accepted unless it is produced by Tra
 |---|---|---|
 | **Daily rate** | ₹ per van per day (e.g. 1,200 / 1,500 — any value) · **included km per day** (e.g. 60 / 80 — any value) · counts on: every day van is on duty / every calendar day / working days · minimum billable days per month (optional) | one line per van-day |
 | **Excess km** | slabs (example: 0–80 km included · 81–150 km ₹20 · > 150 km ₹18; any boundaries, any rates (any number of slabs; one slab = flat rate) · computed **per day per van** (all duties of the day summed) or per duty (tenant choice) | one line per van-day with km above the slab |
-| **Overtime (OT)** | standard shift hours per day (e.g. 10) · OT ₹ per hour **per role** (driver ₹X, custodian ₹Y, gunman ₹Z) · rounding (15 min) · cap per day · night premium multiplier (22:00–06:00) · holiday multiplier | one line per crew member per day; hours = sum of that person's duty time (duty start → end on the phone, as confirmed on board) minus standard shift |
+| **Hourly / van hours** | ₹ per van-hour (for hour-based contracts) · or included hours per day inside the daily rate (e.g. 10) · **van OT ₹ per hour** beyond included hours · rounding · cap | one line per van-day: hours worked, hours beyond included, amount |
+| **Overtime (OT) — crew** | standard shift hours per day (e.g. 10) · OT ₹ per hour **per role** (driver ₹X, custodian ₹Y, gunman ₹Z) · rounding (15 min) · cap per day · night premium multiplier (22:00–06:00) · holiday multiplier | one line per crew member per day; hours = sum of that person's duty time (duty start → end on the phone, as confirmed on board) minus standard shift |
 | **Per trip** | ₹ per duty / per stop (for vendors billed that way) | per duty / per stop |
 | **Waiting** | free wait minutes at chest/branch · ₹ per hour beyond | per duty |
 | **Toll / parking pass-through** | on/off · cap per item · receipt mandatory | per verified expense |
@@ -99,7 +103,7 @@ Rule from the bank: **no vendor invoice is accepted unless it is produced by Tra
 Rules: the bank user enters all values on the Rate card screen; the system only applies the formula. Versioned per vendor, valid-from/to, approved by the three-person rule; old bills keep their version. A bank/tenant can have different cards for different vendors (SIS per-day + excess km + OT; CMS per-trip). All figures and switches live in the card — no number is hard-coded.
 
 **Worked example (illustrative figures only):** 2 duties, 96 km (gate), driver on duty 11.5 h, gunman 11.5 h, custodian 11.5 h, standard shift 10 h, toll ₹120 verified.
-Daily rate ₹1,500 (would be ₹1,200 on a ₹1,200 card) · excess km (96 − 80) × ₹20 = ₹320 · OT 1.5 h × (driver ₹100 + 2 × gunman ₹80 + custodian ₹80) = ₹510 · toll ₹120 → ₹2,450 + GST on the service lines. Every number on the bill PDF shows its source: gate km keyed by whom, duty times from the phone, receipt thumbnail.
+Van hours worked 11.5 h (06:30 → 18:00) → if the card has 10 included hours and van OT ₹150/h: 1.5 × 150 = ₹225 · Daily rate ₹1,500 (would be ₹1,200 on a ₹1,200 card) · excess km (96 − 80) × ₹20 = ₹320 · OT 1.5 h × (driver ₹100 + 2 × gunman ₹80 + custodian ₹80) = ₹510 · toll ₹120 → ₹2,450 + GST on the service lines. Every number on the bill PDF shows its source: gate km keyed by whom, duty times from the phone, receipt thumbnail.
 
 **OT needs one new fact we already capture:** each crew member's time on duty comes from the crew-confirmation at duty start and the duty end on the phone (crew who were unticked mid-day are handled by "Report a problem → crew change", which closes their time). Standard shift and OT rates sit in the rate card; a **holiday calendar** per tenant drives the holiday multiplier.
 
@@ -178,7 +182,8 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 | M8 | Portal: verify / adjust ₹120 → ₹110 with reason | Status Adjusted, trail row |
 | M9 | Duty with gate 18 km vs GPS 5.4 km | Held as km dispute; not in bill run until resolved |
 | M10 | Rate card SIS (example values): daily ₹1,500 incl. 80 km, excess ₹20/km, OT after 10 h (driver ₹100, gunman ₹80, custodian ₹80), toll pass-through on | New version; old bills unchanged |
-| M10a | Van-day with 2 duties, 96 gate km, crew 11.5 h, toll ₹120 verified | Bill lines: ₹1,500 + ₹320 + ₹510 + ₹120; GST only on service lines |
+| M10a | Van-day with 2 duties, 96 gate km, van 06:30 → 18:00, crew 11.5 h, toll ₹120 verified | Bill lines: ₹1,500 + ₹320 + ₹510 + ₹120 (+ van OT 1.5 h × ₹150 if that component is on); GST only on service lines |
+| M10e | Van hours report for the week | Hours worked per day per van; 11.5 h day shows 1.5 h van OT; a 3 h day flagged "under-used" |
 | M10b | Van-day with 30 km | ₹1,500 only; analytics shows the day in the < 50 km band |
 | M10d | Change the card to ₹1,200 incl. 60 km (new version) and re-run next month | New bills use ₹1,200/60; earlier bills unchanged |
 | M10c | Crew member unticked at 14:00 via crew change | OT for that person computed to 14:00 only |
@@ -197,5 +202,5 @@ P17 Reports · Van performance · P18 Hourly heatmap + duty timeline · P19 Devi
 3. Bill approval — same three-person rule as masters, or two (ops + admin)?
 4. Supervisor: chest-wise or region-wise, or both? Does the vendor's own supervisor need anything beyond the bill PDF by email/task link?
 5. Is gate km the billing figure (our default), or odometer?
-6. Excess km: per van per **day** (all duties summed) or per duty? Standard shift hours (10? 12?) and are OT rates per role or one rate?
+6. Excess km: per van per **day** (all duties summed) or per duty? Standard shift hours (10? 12?) — one figure for the van and the crew, or separate? OT rates per role or one rate? Is van time charged at all, or only crew OT?
 7. Daily fixed: paid for every calendar day of the contract, or only days the van reported for duty?
