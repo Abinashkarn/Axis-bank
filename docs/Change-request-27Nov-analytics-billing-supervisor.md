@@ -127,6 +127,8 @@ The van's day begins at the **vendor's garage or office** (its *base*), not at t
 - Analytics: positioning and return km shown separately (so a van parked far from the chest is visible), base-out → chest-gate time = reporting delay, chest-gate-in → base-in = release delay; both go into van hours worked.
 - Crew phone D3: the odometer prompt reads "Opening odometer at garage / office"; if the phone is already inside the chest geofence when the duty starts, the app asks "Starting at the chest? Positioning km will be 0" so the split is never wrong. Movement pass prints base-out reading too.
 
+**And our device km (GPS)?** The tracker runs all day regardless of odometer entries, so it gives the same three segments **independently of any human entry**: the geofence crossings at the base and at the chest gate give the times, and GPS km between those times gives positioning / run / return km. This is what the four odometer readings are checked against — each segment separately, not just the day total — so a crew that writes 45300 at the garage but actually left from home shows up as "GPS positioning 23 km vs odometer 8 km". The device also records **off-duty km** (movement outside any duty: base-in → next base-out) — reported per van so the bank can see a van being used privately on its contract. Billing never uses GPS km directly unless the card says so (`billing_km_source = gps` for vendors without a gate record); it is the verification figure, and the only one that cannot be typed.
+
 ## 2.2 Billable km — which figure
 
 Per duty the portal has GPS km, odometer km (crew), gate km (hand-written, keyed by ops). Billing uses **one rule, set per tenant** (`billing_km_source`):
