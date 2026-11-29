@@ -70,6 +70,7 @@ The tracker travels with the duty, not with the vehicle: the crew scans the devi
 Today an expired PUC / fitness / DL blocks the van or crew from a run with no way past it. Change: at the last step of Create work order (and again on the crew phone at duty start if anything expired in between) a **compliance pop-up** lists every expired or expiring (≤ 14 days) document for the van, each crew member and the vendor — number, validity, status — with a **Still proceed** tick per item and one required reason.
 
 - **Hard-block** (cannot be overridden; tenant setting per document type) — defaults: vehicle insurance, CIT insurance, arms licence, PSARA. Everything else (PUC, fitness, permit, DL, police verification, guard card, agreement within grace) is **warn + override**.
+- The pop-up appears whenever **one or more** items are expired / expiring — one lapsed PUC alone gets the same pop-up, the same tick, reason, log line, pass line and renewal link ("Proceed with 1 override"). No threshold. Nothing expired → no pop-up.
 - Override by bank ops or admin only (not by the vendor link, not by the crew).
 - What an override leaves behind: activity-log line (who, document, reason) · red "RUNNING WITH n OVERRIDES" line on the movement pass and the duty record · renewal task link to the vendor for each item · Compliance page counter "runs on override this month" · Analytics "docs" flag on the van / crew · optional bill deduction "document lapse ₹/duty" (rate card component, off by default).
 - Wireframe P30.
