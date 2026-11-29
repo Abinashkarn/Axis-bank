@@ -65,6 +65,15 @@ The tracker travels with the duty, not with the vehicle: the crew scans the devi
 - **Billing / analytics** already key on the duty, so nothing changes there; GPS km for a duty always comes from the device scanned on that duty.
 - Wireframes: P3 Vans (column rename), Add van dialog (field removed), D1/D3 unchanged.
 
+**2.4 Compliance pop-up at duty assignment — warn and "Still proceed", not a silent block**
+
+Today an expired PUC / fitness / DL blocks the van or crew from a run with no way past it. Change: at the last step of Create work order (and again on the crew phone at duty start if anything expired in between) a **compliance pop-up** lists every expired or expiring (≤ 14 days) document for the van, each crew member and the vendor — number, validity, status — with a **Still proceed** tick per item and one required reason.
+
+- **Hard-block** (cannot be overridden; tenant setting per document type) — defaults: vehicle insurance, CIT insurance, arms licence, PSARA. Everything else (PUC, fitness, permit, DL, police verification, guard card, agreement within grace) is **warn + override**.
+- Override by bank ops or admin only (not by the vendor link, not by the crew).
+- What an override leaves behind: activity-log line (who, document, reason) · red "RUNNING WITH n OVERRIDES" line on the movement pass and the duty record · renewal task link to the vendor for each item · Compliance page counter "runs on override this month" · Analytics "docs" flag on the van / crew · optional bill deduction "document lapse ₹/duty" (rate card component, off by default).
+- Wireframe P30.
+
 **2.2 Page-by-page**
 
 | # | Screen | Keep | Change |
@@ -175,6 +184,7 @@ A5 1st of month → provisional bill exists per vendor; chest supervisor confirm
 A6 Supervisor disputes one duty → it is held, bill total excludes it, dispute appears in Billable duties.
 A7 Sidebar shows "Reports & Analytics" only; /ops/reports redirects; Report catalogue is the first tab; header cards equal the Van-performance totals.
 A8 Clicking a KPI card filters the list below; clicking anywhere on a table row opens it.
+A10 Create a WO for a van with expired PUC and a driver with expired DL → pop-up lists both; Proceed without a reason is blocked; with reason → WO created, movement pass shows the override line, activity log has two lines, vendor receives two renewal links; same WO with expired vehicle insurance → cannot proceed.
 A9 Add van has no device field; after a duty starts, Vans shows "Device now = TRK-… · since 08:11"; a van with no duty today shows blank.
 
 ## 9. Wireframes (29 Nov, portal.html P23–P29 · design canvas v51)
@@ -213,3 +223,6 @@ All five show the proposed grouped sidebar (Operations · Master data · Money �
 | P27 Activity log | Dropdown filters only | Quick chips (Approvals · Bills · Blocked attempts · Settings · Logins · Crew phone) |
 | P28 / P29 bills | Current PDF: clipped columns, waived deductions printed negative, trail noise, no parties block | Fixed-width A4 layout; parties with GSTIN and payment account; **waived at ₹0** in their own table; amount in words; held duties named; receipt thumbnails; **one line per decision** incl. supervisor confirmations; QR verify; Print / PDF / XLSX / e-mail bar on top |
 | All | 18-item flat sidebar | Grouped: Operations · Master data · Money · Insight · Admin |
+
+### P30 · Compliance pop-up at duty assignment
+![P30](wf/wf-P30-ComplianceCheck.jpg)
