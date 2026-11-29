@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axis CIT – Screen review (29 Nov)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1a1f2b;--mut:#5b6472;--acc:#a0244a;--line:#e3e6ea}
+@media(prefers-color-scheme:dark){:root{--bg:#12141a;--card:#1c1f27;--ink:#eef0f3;--mut:#9aa3b2;--line:#2b3040}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 20px 10px;max-width:1180px;margin:0 auto}h1{margin:0 0 6px;font-size:26px}header p{color:var(--mut);margin:0}
+nav{max-width:1180px;margin:0 auto;padding:6px 20px 14px;display:flex;flex-wrap:wrap;gap:6px}nav a{font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card)}
+main{max-width:1180px;margin:0 auto;padding:0 20px 60px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card h2{margin:0;padding:12px 16px;font-size:16px;border-bottom:1px solid var(--line)}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.notes{padding:10px 16px 14px}.notes p{margin:4px 0}.notes b{color:var(--acc);display:inline-block;width:64px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+</style></head><body>
+<header><h1>Axis CIT – Screen review</h1><p>36 portal screens on apiuat.trackotic.com · build main.dff6e0cd · 29 Nov 2026 · what to keep, what to change. Read with "Change request 29 Nov".</p></header>
+<nav><a href="#01-dashboard">01 Dashboard</a><a href="#02-approvals">02 Approvals</a><a href="#03-locations">03 Locations</a><a href="#04-cit-vendors">04 CIT Vendors</a><a href="#05-vans">05 Vans</a><a href="#06-crew">06 Crew Members</a><a href="#07-inventory">07 Inventory</a><a href="#08-compliance">08 Compliance</a><a href="#09-work-orders">09 Work Orders</a><a href="#10-duties">10 Duties</a><a href="#11-live-tracking">11 Live Tracking</a><a href="#12-van-health">12 Van Health</a><a href="#13-alerts">13 Alerts</a><a href="#14-reports">14 Reports</a><a href="#15-users">15 Users</a><a href="#16-billing-bill-runs">16 Billing - Bill runs</a><a href="#17-billing-rate-cards">17 Billing - Rate cards</a><a href="#18-billing-billable-km">18 Billing - Billable duties &amp; KM disputes</a><a href="#19-billing-settings">19 Billing - Holidays &amp; settings</a><a href="#20-analytics-van-performance">20 Analytics - Van performance</a><a href="#21-analytics-van-hours">21 Analytics - Van hours</a><a href="#22-analytics-heatmap">22 Analytics - Hourly heatmap</a><a href="#23-analytics-duty-timeline">23 Analytics - Duty timeline</a><a href="#24-analytics-deviations">24 Analytics - Deviations &amp; hot-spots</a><a href="#25-analytics-branch-halts">25 Analytics - Branch hours &amp; halts</a><a href="#26-analytics-settings">26 Analytics - Settings &amp; downloads</a><a href="#27-expenses-scan">27 Expenses - Scan receipts (S1)</a><a href="#28-expenses-verification">28 Expenses - Verification</a><a href="#29-expenses-settings">29 Expenses - Settings &amp; toll plazas</a><a href="#30-dialog-register-vendor">30 Dialog - Register vendor</a><a href="#31-dialog-create-work-order">31 Dialog - Create work order</a><a href="#32-dialog-add-van">32 Dialog - Add van</a><a href="#33-dialog-add-crew">33 Dialog - Add crew member</a><a href="#34-dialog-add-user">34 Dialog - Add user</a><a href="#35-approval-dossier">35 Approval dossier</a><a href="#36-bill-detail">36 Bill detail</a><a href="#37-bill-pdf-page1">37 Bill PDF - page 1</a><a href="#38-bill-pdf-lines">38 Bill PDF - lines + trail</a></nav>
+<main><section class="card" id="01-dashboard">
+  <h2>01 · Dashboard</h2>
+  <img src="shots/01-dashboard.jpg" alt="Dashboard" loading="lazy">
+  <div class="notes"><p><b>Keep</b> 10 KPI cards, open alerts, vans now</p><p><b>Change</b> Make every KPI card a filter/link (Pending bills -&gt; Billing). Map should fit to vans on load, not an empty tile.</p></div>
+</section><section class="card" id="02-approvals">
+  <h2>02 · Approvals</h2>
+  <img src="shots/02-approvals.jpg" alt="Approvals" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Three-person explanation, SLA card, dossier rows</p><p><b>Change</b> Becomes the all-queues page: dossiers + rate cards + bills + KM disputes + receipts + provisional bills + user changes. Cards: Awaiting ops checker / supervisor / admin. Move &#x27;Task links sent&#x27; to CIT Vendors.</p></div>
+</section><section class="card" id="03-locations">
+  <h2>03 · Locations</h2>
+  <img src="shots/03-locations.jpg" alt="Locations" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Codes, geofence radius, GPS</p><p><b>Change</b> Type chips (Chest / Branch / ATM) instead of a select; optional map view.</p></div>
+</section><section class="card" id="04-cit-vendors">
+  <h2>04 · CIT Vendors</h2>
+  <img src="shots/04-cit-vendors.jpg" alt="CIT Vendors" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Contract till, regions, billing basis</p><p><b>Change</b> Add Rate card column; row opens a vendor page with tabs Profile / Contract &amp; rate card / Vans / Crew / Bills / Documents.</p></div>
+</section><section class="card" id="05-vans">
+  <h2>05 · Vans</h2>
+  <img src="shots/05-vans.jpg" alt="Vans" loading="lazy">
+  <div class="notes"><p><b>Keep</b> KM today &amp; month, device, home chest</p><p><b>Change</b> &#x27;Pending approval&#x27; chip links to the dossier; tracker online dot inline.</p></div>
+</section><section class="card" id="06-crew">
+  <h2>06 · Crew Members</h2>
+  <img src="shots/06-crew.jpg" alt="Crew Members" loading="lazy">
+  <div class="notes"><p><b>Keep</b> KYC state, licence valid till</p><p><b>Change</b> Role chips as filter; expiring licence highlighted in the row.</p></div>
+</section><section class="card" id="07-inventory">
+  <h2>07 · Inventory</h2>
+  <img src="shots/07-inventory.jpg" alt="Inventory" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Reassign tracker</p><p><b>Change</b> Fold into Vans as a &#x27;Trackers&#x27; tab - one sidebar item fewer.</p></div>
+</section><section class="card" id="08-compliance">
+  <h2>08 · Compliance</h2>
+  <img src="shots/08-compliance.jpg" alt="Compliance" loading="lazy">
+  <div class="notes"><p><b>Keep</b> 90-day expiry view, Renew / Remind vendor</p><p><b>Change</b> Fine. Could be a tab under CIT Vendors.</p></div>
+</section><section class="card" id="09-work-orders">
+  <h2>09 · Work Orders</h2>
+  <img src="shots/09-work-orders.jpg" alt="Work Orders" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Status cards, URGENT / HEAVY CASH tags</p><p><b>Change</b> Row opens WO detail; show van + driver in the list; 422 errors must show in the dialog.</p></div>
+</section><section class="card" id="10-duties">
+  <h2>10 · Duties</h2>
+  <img src="shots/10-duties.jpg" alt="Duties" loading="lazy">
+  <div class="notes"><p><b>Keep</b> GPS vs odometer diff, 6 sub-tabs</p><p><b>Change</b> Red diff needs a tooltip (&#x27;odometer 96 vs GPS 0 - tracker offline&#x27;) and a link to the KM dispute.</p></div>
+</section><section class="card" id="11-live-tracking">
+  <h2>11 · Live Tracking</h2>
+  <img src="shots/11-live-tracking.jpg" alt="Live Tracking" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Status chips, legend, deviation-only switch</p><p><b>Change</b> Fit map to all vans on load.</p></div>
+</section><section class="card" id="12-van-health">
+  <h2>12 · Van Health</h2>
+  <img src="shots/12-van-health.jpg" alt="Van Health" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Device card with battery, last seen</p><p><b>Change</b> Show vendor + last duty in the card; &#x27;Polling&#x27; looks disabled.</p></div>
+</section><section class="card" id="13-alerts">
+  <h2>13 · Alerts</h2>
+  <img src="shots/13-alerts.jpg" alt="Alerts" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Acknowledge / Resolve by named user</p><p><b>Change</b> Group by van; &#x27;waiting on you&#x27; filter.</p></div>
+</section><section class="card" id="14-reports">
+  <h2>14 · Reports</h2>
+  <img src="shots/14-reports.jpg" alt="Reports" loading="lazy">
+  <div class="notes"><p><b>Keep</b> KM reconciliation, exports</p><p><b>Change</b> Merge into Analytics (&#x27;Reports &amp; Analytics&#x27;). Header cards disagree with Analytics (on-time 100% vs 0%) - one source.</p></div>
+</section><section class="card" id="15-users">
+  <h2>15 · Users</h2>
+  <img src="shots/15-users.jpg" alt="Users" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Role chips with scope text</p><p><b>Change</b> P10 redesign: role cards, 3-step add (who / role / scope), who-can-do-what table. Add Activity log tab.</p></div>
+</section><section class="card" id="16-billing-bill-runs">
+  <h2>16 · Billing - Bill runs</h2>
+  <img src="shots/16-billing-bill-runs.jpg" alt="Billing - Bill runs" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Status chain, Download all (ZIP + XLSX)</p><p><b>Change</b> Add Provisional stage; &#x27;No number yet&#x27; -&gt; &#x27;Draft&#x27;; period defaults to last month.</p></div>
+</section><section class="card" id="17-billing-rate-cards">
+  <h2>17 · Billing - Rate cards</h2>
+  <img src="shots/17-billing-rate-cards.jpg" alt="Billing - Rate cards" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Versions, maker / checker / approver</p><p><b>Change</b> Show the key figures inline (daily, incl km, excess, OT), not just component names.</p></div>
+</section><section class="card" id="18-billing-billable-km">
+  <h2>18 · Billing - Billable duties &amp; KM disputes</h2>
+  <img src="shots/18-billing-billable-km.jpg" alt="Billing - Billable duties &amp; KM disputes" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Hold reasons, dispute resolution text</p><p><b>Change</b> Gate km column empty (R8 3.3); &#x27;Raise dispute&#x27; button per row.</p></div>
+</section><section class="card" id="19-billing-settings">
+  <h2>19 · Billing - Holidays &amp; settings</h2>
+  <img src="shots/19-billing-settings.jpg" alt="Billing - Holidays &amp; settings" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Km-source rule, bill-number pattern, holidays</p><p><b>Change</b> Whole label clickable for radios.</p></div>
+</section><section class="card" id="20-analytics-van-performance">
+  <h2>20 · Analytics - Van performance</h2>
+  <img src="shots/20-analytics-van-performance.jpg" alt="Analytics - Van performance" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Score, flags, Why? drawer, downloads</p><p><b>Change</b> 30 columns: freeze first 3, default 10-column view + &#x27;More columns&#x27;. Show &#x27;as of HH:MM&#x27;.</p></div>
+</section><section class="card" id="21-analytics-van-hours">
+  <h2>21 · Analytics - Van hours</h2>
+  <img src="shots/21-analytics-van-hours.jpg" alt="Analytics - Van hours" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Per day / van / vendor, km bands</p><p><b>Change</b> Un-closed duty counted as 24 h (R8 4.2) - cap and flag.</p></div>
+</section><section class="card" id="22-analytics-heatmap">
+  <h2>22 · Analytics - Hourly heatmap</h2>
+  <img src="shots/22-analytics-heatmap.jpg" alt="Analytics - Hourly heatmap" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Minutes-moving grid, peak hours</p><p><b>Change</b> Good. Colour legend for the grid.</p></div>
+</section><section class="card" id="23-analytics-duty-timeline">
+  <h2>23 · Analytics - Duty timeline</h2>
+  <img src="shots/23-analytics-duty-timeline.jpg" alt="Analytics - Duty timeline" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Moving / idle / halted / offline bar, stop arrivals</p><p><b>Change</b> Empty state should say &#x27;Pick a van or paste a duty number&#x27;.</p></div>
+</section><section class="card" id="24-analytics-deviations">
+  <h2>24 · Analytics - Deviations &amp; hot-spots</h2>
+  <img src="shots/24-analytics-deviations.jpg" alt="Analytics - Deviations &amp; hot-spots" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Per van / vendor / crew / route</p><p><b>Change</b> Good.</p></div>
+</section><section class="card" id="25-analytics-branch-halts">
+  <h2>25 · Analytics - Branch hours &amp; halts</h2>
+  <img src="shots/25-analytics-branch-halts.jpg" alt="Analytics - Branch hours &amp; halts" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Branch service hours vs cut-off, unplanned halts</p><p><b>Change</b> Good.</p></div>
+</section><section class="card" id="26-analytics-settings">
+  <h2>26 · Analytics - Settings &amp; downloads</h2>
+  <img src="shots/26-analytics-settings.jpg" alt="Analytics - Settings &amp; downloads" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Score weights, thresholds, report catalogue with last-downloaded</p><p><b>Change</b> Rename to &#x27;Reports (download / schedule)&#x27; and make it the first tab after the merge.</p></div>
+</section><section class="card" id="27-expenses-scan">
+  <h2>27 · Expenses - Scan receipts (S1)</h2>
+  <img src="shots/27-expenses-scan.jpg" alt="Expenses - Scan receipts (S1)" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Van / vendor / duty header, big photo button, handed-over count</p><p><b>Change</b> POST returns 500 (blocker). After save: thumbnail + &#x27;Scanned 1 of n&#x27;.</p></div>
+</section><section class="card" id="28-expenses-verification">
+  <h2>28 · Expenses - Verification</h2>
+  <img src="shots/28-expenses-verification.jpg" alt="Expenses - Verification" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Status counts, date window</p><p><b>Change</b> Thumbnails in rows; one-click Verify / Reject with reason.</p></div>
+</section><section class="card" id="29-expenses-settings">
+  <h2>29 · Expenses - Settings &amp; toll plazas</h2>
+  <img src="shots/29-expenses-settings.jpg" alt="Expenses - Settings &amp; toll plazas" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Caps, crew-phone switch, plaza list</p><p><b>Change</b> Crew-phone switch OFF by default for Axis; import plazas from CSV.</p></div>
+</section><section class="card" id="30-dialog-register-vendor">
+  <h2>30 · Dialog - Register vendor</h2>
+  <img src="shots/30-dialog-register-vendor.jpg" alt="Dialog - Register vendor" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Complete KYC + contacts</p><p><b>Change</b> ~40 fields in one scroll. Stepper: Company / Contract &amp; rate card (new) / Services &amp; documents / Contacts.</p></div>
+</section><section class="card" id="31-dialog-create-work-order">
+  <h2>31 · Dialog - Create work order</h2>
+  <img src="shots/31-dialog-create-work-order.jpg" alt="Dialog - Create work order" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Crew pickers, inline new chest / branch</p><p><b>Change</b> Stepper: When &amp; vendor / Van &amp; crew / Stops (map) / Review. Show server errors.</p></div>
+</section><section class="card" id="32-dialog-add-van">
+  <h2>32 · Dialog - Add van</h2>
+  <img src="shots/32-dialog-add-van.jpg" alt="Dialog - Add van" loading="lazy">
+  <div class="notes"><p><b>Keep</b> KYC docs + device</p><p><b>Change</b> Stepper; explain &#x27;Assign later&#x27;.</p></div>
+</section><section class="card" id="33-dialog-add-crew">
+  <h2>33 · Dialog - Add crew member</h2>
+  <img src="shots/33-dialog-add-crew.jpg" alt="Dialog - Add crew member" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Role-driven fields</p><p><b>Change</b> Stepper; mask Aadhaar after entry.</p></div>
+</section><section class="card" id="34-dialog-add-user">
+  <h2>34 · Dialog - Add user</h2>
+  <img src="shots/34-dialog-add-user.jpg" alt="Dialog - Add user" loading="lazy">
+  <div class="notes"><p><b>Keep</b> -</p><p><b>Change</b> Old single form with 12 mixed roles. Replace with the P10 flow.</p></div>
+</section><section class="card" id="35-approval-dossier">
+  <h2>35 · Approval dossier</h2>
+  <img src="shots/35-approval-dossier.jpg" alt="Approval dossier" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Maker / checker / approver pills, Print A4, form-as-submitted</p><p><b>Change</b> Good - reuse this layout for bill and rate-card approvals.</p></div>
+</section><section class="card" id="36-bill-detail">
+  <h2>36 · Bill detail</h2>
+  <img src="shots/36-bill-detail.jpg" alt="Bill detail" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Totals strip, held duties, lines, Dispute / Mark paid / Revise</p><p><b>Change</b> Provisional banner + supervisor confirmations; PDF column fixes.</p></div>
+</section><section class="card" id="37-bill-pdf-page1">
+  <h2>37 · Bill PDF - page 1</h2>
+  <img src="shots/37-bill-pdf-page1.png" alt="Bill PDF - page 1" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Header, summary, annexure</p><p><b>Change</b> Work-order column overflows; GSTIN from vendor KYC; add bank/vendor address, amount in words.</p></div>
+</section><section class="card" id="38-bill-pdf-lines">
+  <h2>38 · Bill PDF - lines + trail</h2>
+  <img src="shots/38-bill-pdf-lines.png" alt="Bill PDF - lines + trail" loading="lazy">
+  <div class="notes"><p><b>Keep</b> Line table, approval trail</p><p><b>Change</b> Waived deductions print negative amounts; labels truncated; trail logs every click.</p></div>
+</section></main>
+<footer>Track0tic™ · Ultimatemile India Pvt Ltd · internal review</footer>
+</body></html>
