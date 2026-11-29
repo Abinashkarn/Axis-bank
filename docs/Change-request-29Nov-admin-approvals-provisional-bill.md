@@ -54,6 +54,17 @@ All 36 screens are in the screen-review pack. Patterns that repeat across the po
 - **Empty states** say "No bills yet." / "No duty in the last 3 days" – add the next action ("Create a draft for October →", "Pick the van first").
 - **Help text under the page title** is 2–3 lines of policy prose on every page (Billing, Approvals, Expenses, Compliance). Move to an (i) icon; keep the title line clean.
 
+**2.3 Device is not fixed to a van — take "Device" out of Add van**
+
+The tracker travels with the duty, not with the vehicle: the crew scans the device QR at duty start (D1) and then confirms the van plate (D3), so every duty records which device was in which van. Therefore:
+
+- **Add van = registration + KYC only** (RC, insurance, PUC, fitness, permit, make / model / year, vendor, home chest). Remove the "Device · Assign later" field and the "no unassigned devices" text.
+- **Vans list, Van Health, van page:** the "Device" column becomes **"Device now"** = device scanned on the latest duty, with that duty's date/time; blank when the van is not on duty. Never editable by hand.
+- **Inventory** remains the device stock: custody = *with vendor X / at chest Y / spare / faulty*. "Reassign" changes custody only; it never maps a device to a van.
+- **Safeguard at duty start:** if the scanned device is marked faulty, or in custody of a different vendor than the van's, the crew phone shows a warning and the duty is flagged ("device from another vendor") in Duties and Analytics.
+- **Billing / analytics** already key on the duty, so nothing changes there; GPS km for a duty always comes from the device scanned on that duty.
+- Wireframes: P3 Vans (column rename), Add van dialog (field removed), D1/D3 unchanged.
+
 **2.2 Page-by-page**
 
 | # | Screen | Keep | Change |
@@ -62,7 +73,7 @@ All 36 screens are in the screen-review pack. Patterns that repeat across the po
 | 02 | Approvals | Three-person explanation, SLA card | Becomes the all-queues page (§1.1); move "Task links sent" to CIT Vendors |
 | 03 | Locations | Codes, geofence column | Type filter chips (Chest/Branch/ATM) instead of a select; map toggle |
 | 04 | CIT Vendors | Contract till, regions | Add **Rate card** column + "Contract terms" step at registration (§3); vendor row → opens vendor page with tabs Profile · Contract & rate card · Vans · Crew · Bills · Documents |
-| 05 | Vans | KM today/month, device column | "Pending approval" chip → link to the dossier; show tracker online/offline dot inline |
+| 05 | Vans | KM today/month | "Device" → **"Device now"** from the latest duty (read-only, with time); "Pending approval" chip → link to the dossier |
 | 06 | Crew | KYC/licence columns | Role chips as filter; expiring-licence highlight in row |
 | 07 | Inventory | Reassign | Fine. Merge into Vans as a tab ("Trackers") – one less sidebar item |
 | 08 | Compliance | 90-day view, Renew / Remind vendor | Fine. Could live as a tab under CIT Vendors |
@@ -164,3 +175,41 @@ A5 1st of month → provisional bill exists per vendor; chest supervisor confirm
 A6 Supervisor disputes one duty → it is held, bill total excludes it, dispute appears in Billable duties.
 A7 Sidebar shows "Reports & Analytics" only; /ops/reports redirects; Report catalogue is the first tab; header cards equal the Van-performance totals.
 A8 Clicking a KPI card filters the list below; clicking anywhere on a table row opens it.
+A9 Add van has no device field; after a duty starts, Vans shows "Device now = TRK-… · since 08:11"; a van with no duty today shows blank.
+
+## 9. Wireframes (29 Nov, portal.html P23–P29 · design canvas v51)
+
+All five show the proposed grouped sidebar (Operations · Master data · Money · Insight · Admin).
+
+### P23 · Approvals — every queue, admin acts at any stage, "Waiting on you"
+![P23](wf/wf-P23-ApprovalsAll.jpg)
+
+### P24 · Register vendor stepper — Contract & rate card at onboarding
+![P24](wf/wf-P24-VendorContract.jpg)
+
+### P25 · Provisional bill → supervisor confirmation → final
+![P25](wf/wf-P25-Provisional.jpg)
+
+### P26 · Reports & Analytics merged — catalogue first, "as of" time
+![P26](wf/wf-P26-ReportsAnalytics.jpg)
+
+### P27 · Users · Activity log
+![P27](wf/wf-P27-Activity.jpg)
+
+### P28 · Provisional bill — printable A4 (watermark, no number, confirmation status by chest)
+![P28](wf/wf-P28-ProvisionalPDF.jpg)
+
+### P29 · Final bill — printable A4 tax invoice (parties, GSTIN, lines with GST, waived deductions at ₹0, amount in words, annexures, trail with supervisor lines, QR)
+![P29](wf/wf-P29-FinalBill.jpg)
+
+## 10. UX self-review of P23–P29 (what I changed after looking at them)
+
+| Screen | Problem I saw | Change made |
+|---|---|---|
+| P23 Approvals | "Open" on every row — the user still had to click in to find out what to do | A **"5 items need you now"** strip with the three most urgent actions as buttons; one **action button per row** (Approve / Check / Verify / Resolve / Remind); rows I can act on first, others greyed; "Only items I can act on" ticked by default |
+| P24 Vendor contract | 30 blank boxes with no context; typing the same card for every vendor | **"Copy terms from another vendor"** and **"Use Axis standard template"**; one-line plain-language helper under each component; progress bar; **sticky bottom bar** with Back / Continue, "draft saved", and what is still missing |
+| P25 Provisional | Bank and supervisor views mixed on one page; no sense of progress | **Bank view / Supervisor view** switch; **32 of 48 confirmed** progress bar in the banner; "Next: Noida + Faridabad confirm → ops creates draft"; big green **Confirm ticked duties**; **Print provisional** and **Remind 2 chests** buttons |
+| P26 Reports & Analytics | 14-row catalogue; the three reports people actually want were buried | **Most-used** cards (Vendor bills · Van performance · Daily KM audit) with one-click XLSX / PDF; search box over the catalogue |
+| P27 Activity log | Dropdown filters only | Quick chips (Approvals · Bills · Blocked attempts · Settings · Logins · Crew phone) |
+| P28 / P29 bills | Current PDF: clipped columns, waived deductions printed negative, trail noise, no parties block | Fixed-width A4 layout; parties with GSTIN and payment account; **waived at ₹0** in their own table; amount in words; held duties named; receipt thumbnails; **one line per decision** incl. supervisor confirmations; QR verify; Print / PDF / XLSX / e-mail bar on top |
+| All | 18-item flat sidebar | Grouped: Operations · Master data · Money · Insight · Admin |
