@@ -67,7 +67,7 @@ The tracker travels with the duty, not with the vehicle: the crew scans the devi
 
 **2.4 Compliance pop-up at duty assignment — warn and "Still proceed", not a silent block**
 
-Today an expired PUC / fitness / DL blocks the van or crew from a run with no way past it. Change: at the last step of Create work order (and again on the crew phone at duty start if anything expired in between) a **compliance pop-up** lists every expired or expiring (≤ 14 days) document for the van, each crew member and the vendor — number, validity, status — with a **Still proceed** tick per item and one required reason.
+Today an expired PUC / fitness / DL blocks the van or crew from a run with no way past it. Change: at the last step of Create work order (and again on the crew phone at duty start if anything expired in between) a **compliance pop-up** lists only the expired or expiring (≤ 14 days) documents of the van, the crew members and the CIT vendor **on that work order** — not the whole Compliance page; valid documents are summarised in one line — number, validity, status — with a **Still proceed** tick per item and one required reason.
 
 - **Hard-block** (cannot be overridden; tenant setting per document type) — defaults: vehicle insurance, CIT insurance, arms licence, PSARA. Everything else (PUC, fitness, permit, DL, police verification, guard card, agreement within grace) is **warn + override**.
 - The pop-up appears whenever **one or more** items are expired / expiring — one lapsed PUC alone gets the same pop-up, the same tick, reason, log line, pass line and renewal link ("Proceed with 1 override"). No threshold. Nothing expired → no pop-up.
