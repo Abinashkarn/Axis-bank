@@ -188,7 +188,7 @@ A8 Clicking a KPI card filters the list below; clicking anywhere on a table row 
 A10 Create a WO for a van with expired PUC and a driver with expired DL → pop-up lists both; Proceed without a reason is blocked; with reason → WO created, movement pass shows the override line, activity log has two lines, vendor receives two renewal links; same WO with expired vehicle insurance → cannot proceed.
 A9 Add van has no device field; after a duty starts, Vans shows "Device now = TRK-… · since 08:11"; a van with no duty today shows blank.
 
-## 9. Wireframes (29 Nov, portal.html P23–P29 · design canvas v51)
+## 9. Wireframes (29–30 Nov, portal.html P23–P32 · design canvas v55)
 
 All five show the proposed grouped sidebar (Operations · Master data · Money · Insight · Admin).
 
@@ -227,3 +227,20 @@ All five show the proposed grouped sidebar (Operations · Master data · Money �
 
 ### P30 · Compliance pop-up at duty assignment
 ![P30](wf/wf-P30-ComplianceCheck.jpg)
+
+## 11. 30 Nov additions — sidebar names, alert colouring, rotation
+
+**11.1 Sidebar labels.** *Van Health* → **Device Health** · *Money* → **Finance** · *Locations* → **Currency chests & branches** (holds chests, branches and ATMs). Applied on every wireframe P23–P32.
+
+**11.2 Alerts colouring (proposal, P32).** One style for every open alert: **yellow box (#fef3c7), red title (#b91c1c, contrast 6.3:1), red 6 px left bar, red count badge** in the sidebar and the bell; body text dark. **Critical** alerts (PANIC, device offline during a duty, route deviation beyond the corridor — which types are critical is an Alert rule) are **solid red with white text and pulse until acknowledged**. Resolved = grey. Same styling on the Alerts page, dashboard panel, bell dropdown, Live Tracking tooltips and the crew phone banner. Not red text on red, not yellow text.
+
+**11.3 Rotation — suggested van and crew at assignment (P31).** On Create work order step 2 and on Reassign, vans and crew are listed in **suggested order: least work this month first** (rule is a tenant setting: least duties / least km / best score / manual), so each CIT vendor's vans and crew share the load. Each row shows work this month (bar), performance score, papers status and "why this order"; not-eligible rows (papers not on file, already on an open work order, crew below the 8 h rest minimum, no licence for the role) are greyed with the reason. The bank can pick any eligible row; a manual choice is logged with a reason. Analytics → Van performance gets a **Rotation** column (duties this month vs vendor average, "Under-used" / "Over-used") and a **Vendor fairness** report (duties per van and per crew member per month, spread).
+*Reading of the ask:* "under-performed van should be priority" is taken as **under-used** vans first, with the score shown so a weak van is visible. If the bank instead wants low-score vans to receive work first, flip the rule to "Lowest score first" — the setting exists.
+
+**Acceptance:** A11 sidebar shows the three new labels · A12 an open warning alert is yellow with a red title, a PANIC alert is solid red and pulses until acknowledged · A13 Create WO step 2 lists the van with the fewest duties this month first and greys a van with no papers on file · A14 picking a non-suggested van logs "manual choice" with the reason · A15 Analytics Van performance has the Rotation column.
+
+### P31 · Create work order · Van & crew suggested by rotation
+![P31](wf/wf-P31-Rotation.jpg)
+
+### P32 · Alerts · proposed colouring
+![P32](wf/wf-P32-AlertStyle.jpg)
